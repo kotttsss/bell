@@ -3,25 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16152a">
-  <title>Zvonček</title>
+  <meta name="theme-color" content="#10111b">
+  <title>Magic Bell</title>
   <style>
     * { box-sizing: border-box; }
+    :root { color-scheme: dark; }
     body {
       margin: 0;
+      min-height: 100vh;
       min-height: 100svh;
       display: grid;
       place-items: center;
-      padding: 24px;
-      background: radial-gradient(ellipse at top, #30294e, #16152a 70%);
-      color: #fff7ec;
+      padding: clamp(16px, 5vw, 64px);
+      background: radial-gradient(ellipse at 18% 0%, #232743, transparent 62%), #10111b;
+      color: #fff4e0;
       font: 1rem/1.5 system-ui, sans-serif;
     }
-    main { width: min(100%, 400px); }
-    header { text-align: center; margin-bottom: 28px; }
-    h1 { margin: 10px 0 4px; font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.15; }
-    p { margin: 0; color: #d3c9e6; }
-    .bell { display: inline-block; font-size: 4.5rem; transform-origin: 50% 20%; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      width: min(100%, 920px);
+      border: 1px solid #44435b;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #191a29;
+      box-shadow: 0 30px 90px #070710a6;
+    }
+    header {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      text-align: center;
+      padding: clamp(25px, 6vw, 56px) 16px;
+      background: radial-gradient(ellipse at 50% 45%, #514053, transparent 72%), #242339;
+    }
+    h1 {
+      margin: 0 0 7px;
+      color: #ffebca;
+      font: 500 clamp(2.65rem, 7vw, 4.65rem)/1 Georgia, serif;
+      letter-spacing: -.055em;
+    }
+    p { margin: 0; color: #c9c4d6; }
+    button, select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #57556e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: inherit;
+      color: inherit;
+      background: #242538;
+    }
+    button { cursor: pointer; font-weight: 650; touch-action: manipulation; }
+    button:hover { border-color: #efbd7c; }
+    button:disabled { opacity: .7; cursor: wait; }
+    button.primary { background: #ffd597; color: #291b18; border-color: transparent; }
+    button.primary:hover { background: #ffe4b9; }
+    #motion[aria-pressed="true"] { border-color: #efbd7c; color: #ffd597; }
+    :focus-visible { outline: 3px solid #e8b8ff; outline-offset: 3px; }
+    button.bell-button {
+      display: grid;
+      place-items: center;
+      width: clamp(130px, 40vw, 180px);
+      aspect-ratio: 1;
+      margin: 4px 0 24px;
+      padding: 0;
+      border: 1px solid #d5aa7466;
+      border-radius: 50%;
+      background: radial-gradient(circle, #66495b 0%, #3b3048 68%);
+      box-shadow: 0 0 0 9px #ba906620, 0 0 45px #0004;
+    }
+    button.bell-button:hover { border-color: #ffdb9c; }
+    .bell {
+      position: relative;
+      display: block;
+      width: 88px;
+      height: 100px;
+      transform-origin: 50% 12%;
+      filter: drop-shadow(0 10px 10px #1e0e1aa0);
+    }
+    .bell::before, .bell::after, .bell-crown, .bell-clapper {
+      position: absolute;
+      content: "";
+      left: 50%;
+      translate: -50% 0;
+    }
+    .bell::before {
+      inset-block-start: 13px;
+      z-index: 1;
+      width: 72px;
+      height: 69px;
+      border-radius: 48% 48% 25% 25%;
+      background: linear-gradient(100deg, #965027, #f8c46e 23%, #ffebac 43%, #dc9550 69%, #945125);
+    }
+    .bell::after {
+      top: 71px;
+      z-index: 1;
+      width: 88px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(#ffe1a0, #cd8745 54%, #743c26 57%, #462237);
+    }
+    .bell-crown {
+      top: 2px;
+      width: 16px;
+      height: 20px;
+      border: 4px solid #e4a95c;
+      border-radius: 50%;
+    }
+    .bell-clapper {
+      top: 79px;
+      width: 18px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(120deg, #ffd597, #9b572f);
+    }
     .ring { animation: ring 550ms ease-out; }
     @keyframes ring {
       18% { transform: rotate(20deg); }
@@ -32,37 +128,37 @@
     @media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
     section {
       display: grid;
+      align-content: center;
       gap: 12px;
-      padding: 22px;
-      border: 1px solid #625676;
-      border-radius: 24px;
-      background: #232039;
+      padding: clamp(18px, 5vw, 42px);
     }
-    .note { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-    output { color: #f8cc8d; font-variant-numeric: tabular-nums; }
-    button, select {
-      width: 100%;
-      min-height: 48px;
-      border: 1px solid #756688;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font: inherit;
-      color: inherit;
-      background: #302946;
+    section[aria-label] { border-inline-start: 1px solid #44435b; }
+    .note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+    output { color: #ffd597; font-variant-numeric: tabular-nums; }
+    select {
+      appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, #ffd597 50%),
+        linear-gradient(135deg, #ffd597 50%, transparent 50%);
+      background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+      background-size: 6px 6px;
+      background-repeat: no-repeat;
     }
-    button { cursor: pointer; font-weight: 650; }
-    button:disabled { opacity: .65; cursor: wait; }
-    button.primary { background: #ffd08d; color: #261b2d; border-color: transparent; }
-    :focus-visible { outline: 3px solid #e8b8ff; outline-offset: 3px; }
-    #status { min-height: 3em; font-size: .95rem; }
+    .status { font-size: .9rem; }
+    @media (max-width: 650px) {
+      main { grid-template-columns: minmax(0, 1fr); max-width: 440px; }
+      section[aria-label] { border-inline-start: 0; border-top: 1px solid #44435b; }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <span class="bell" id="bell" aria-hidden="true">🔔</span>
-      <h1>Zvonček</h1>
-      <p>Vyber tón a zatras telefónom.</p>
+      <button type="button" class="bell-button" id="ring" aria-label="Zazvoniť" aria-keyshortcuts="Space">
+        <span class="bell" id="bell" aria-hidden="true"><span class="bell-crown"></span><span class="bell-clapper"></span></span>
+      </button>
+      <h1>Magic Bell</h1>
+      <p>Ťukni na zvonček alebo stlač medzerník.</p>
     </header>
     <section aria-label="Ovládanie zvončeka">
       <div class="note">
@@ -70,9 +166,10 @@
         <output id="frequency" for="note"></output>
       </div>
       <select id="note"></select>
-      <button type="button" class="primary" id="motion" aria-pressed="false">Zapnúť zvonenie zatrasením</button>
-      <button type="button" id="test">Vyskúšať zvuk</button>
-      <p id="status" role="status">Ak chceš zvoniť zatrasením, otvor stránku v telefóne.</p>
+      <button type="button" class="primary" id="sound">Aktivovať a vyskúšať zvuk</button>
+      <p class="status" id="audio-status" role="status" hidden></p>
+      <button type="button" id="motion" aria-pressed="false">Zapnúť zvonenie zatrasením</button>
+      <p class="status" id="motion-status" role="status">Funguje, keď prehliadač dostáva údaje zo snímača pohybu.</p>
     </section>
   </main>
   <script>
@@ -80,8 +177,10 @@
     const frequency = document.querySelector('#frequency');
     const bell = document.querySelector('#bell');
     const motion = document.querySelector('#motion');
-    const status = document.querySelector('#status');
-    const test = document.querySelector('#test');
+    const motionStatus = document.querySelector('#motion-status');
+    const audioStatus = document.querySelector('#audio-status');
+    const sound = document.querySelector('#sound');
+    const ringButton = document.querySelector('#ring');
 
     const names = [ 'C', 'C♯ / D♭', 'D', 'D♯ / E♭', 'E', 'F',
       'F♯ / G♭', 'G', 'G♯ / A♭', 'A', 'A♯ / B', 'H'];
@@ -115,6 +214,7 @@
       audio ||= new Audio();
       if (audio.state !== 'running') await audio.resume();
       if (audio.state !== 'running') throw new Error('Zvuk zostal pozastavený.');
+      sound.textContent = 'Vyskúšať zvuk';
     }
 
     function ring() {
@@ -168,7 +268,7 @@
       if (!receivedSample) {
         receivedSample = true;
         clearTimeout(sensorTimeout);
-        status.textContent = 'Hotovo. Zazvoň zatrasením telefónu.';
+        motionStatus.textContent = 'Snímač je aktívny. Zazvoň jemným pohybom zariadenia.';
       }
 
       // When only gravity-inclusive readings exist, measure the change between samples.
@@ -193,13 +293,14 @@
       receivedSample = false;
       if (!active) {
         window.removeEventListener('devicemotion', handleMotion);
-        status.textContent = 'Zvonenie zatrasením je vypnuté.';
+        motionStatus.textContent = 'Zvonenie zatrasením je vypnuté.';
         return;
       }
       window.addEventListener('devicemotion', handleMotion);
-      status.textContent = 'Zatras telefónom a over, či snímač funguje.';
+      motionStatus.textContent = 'Čakám na údaje zo snímača pohybu…';
       sensorTimeout = setTimeout(() => {
-        status.textContent = 'Snímač neposiela údaje. Otvor stránku v prehliadači telefónu.';
+        setMotion(false);
+        motionStatus.textContent = 'Prehliadač neposiela údaje o pohybe. Použi zvonček alebo medzerník.';
       }, 3500);
     }
 
@@ -208,8 +309,12 @@
         setMotion(false);
         return;
       }
-      if (!window.isSecureContext || !window.DeviceMotionEvent) {
-        status.textContent = 'Na zvonenie zatrasením potrebuješ stránku cez HTTPS a prístup k snímaču pohybu.';
+      if (!window.isSecureContext) {
+        motionStatus.textContent = 'Pre prístup k snímaču otvor stránku cez HTTPS.';
+        return;
+      }
+      if (!window.DeviceMotionEvent) {
+        motionStatus.textContent = 'Tento prehliadač neposkytuje údaje o pohybe. Použi zvonček alebo medzerník.';
         return;
       }
       motion.disabled = true;
@@ -223,22 +328,36 @@
         if (permission === 'granted') {
           setMotion(true);
         } else {
-          status.textContent = 'Prístup k snímaču je zamietnutý. Zvuk si môžeš vyskúšať tlačidlom.';
+          motionStatus.textContent = 'Prístup k snímaču je zamietnutý. Zvuk si môžeš vyskúšať tlačidlom.';
         }
       } catch {
-        status.textContent = 'Zvonenie zatrasením sa nepodarilo zapnúť. Skontroluj povolenia prehliadača alebo vyskúšaj zvuk tlačidlom.';
+        motionStatus.textContent = 'Zvonenie zatrasením sa nepodarilo zapnúť. Skontroluj povolenia prehliadača alebo vyskúšaj zvuk tlačidlom.';
       } finally {
         motion.disabled = false;
       }
     });
 
-    test.addEventListener('click', async () => {
+    async function playFromGesture() {
       try {
         await unlockAudio();
+        audioStatus.hidden = true;
         if (performance.now() - lastRing >= 120) ring();
       } catch {
-        status.textContent = 'Zvuk sa nepodarilo prehrať. Skús otvoriť stránku v inom prehliadači.';
+        audioStatus.hidden = false;
+        audioStatus.textContent = 'Zvuk sa nepodarilo prehrať. Skús otvoriť stránku v inom prehliadači.';
       }
+    }
+
+    sound.addEventListener('click', playFromGesture);
+    ringButton.addEventListener('click', playFromGesture);
+    document.addEventListener('keydown', event => {
+      if (event.code !== 'Space' || event.defaultPrevented ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (target.isContentEditable ||
+          (target !== ringButton && target.closest('button, select, input, textarea, a[href]'))) return;
+      event.preventDefault();
+      if (!event.repeat) void playFromGesture();
     });
   </script>
 </body>
