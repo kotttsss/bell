@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="sk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#16152a">
-  <title>Колокольчик</title>
+  <title>Zvonček</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -61,18 +61,18 @@
   <main>
     <header>
       <span class="bell" id="bell" aria-hidden="true">🔔</span>
-      <h1>Колокольчик</h1>
-      <p>Выбери ноту и встряхни телефон.</p>
+      <h1>Zvonček</h1>
+      <p>Vyber tón a zatras telefónom.</p>
     </header>
-    <section aria-label="Управление колокольчиком">
+    <section aria-label="Ovládanie zvončeka">
       <div class="note">
-        <label for="note">Музыкальная нота</label>
+        <label for="note">Hudobný tón</label>
         <output id="frequency" for="note"></output>
       </div>
       <select id="note"></select>
-      <button type="button" class="primary" id="motion" aria-pressed="false">Включить встряхивание</button>
-      <button type="button" id="test">Проверить звук</button>
-      <p id="status" role="status">Для встряхивания открой страницу на телефоне.</p>
+      <button type="button" class="primary" id="motion" aria-pressed="false">Zapnúť zvonenie zatrasením</button>
+      <button type="button" id="test">Vyskúšať zvuk</button>
+      <p id="status" role="status">Ak chceš zvoniť zatrasením, otvor stránku v telefóne.</p>
     </section>
   </main>
   <script>
@@ -83,18 +83,18 @@
     const status = document.querySelector('#status');
     const test = document.querySelector('#test');
 
-    const names = ['До', 'До♯ / Ре♭', 'Ре', 'Ре♯ / Ми♭', 'Ми', 'Фа',
-      'Фа♯ / Соль♭', 'Соль', 'Соль♯ / Ля♭', 'Ля', 'Ля♯ / Си♭', 'Си'];
-    const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
+    const names = [ 'C', 'C♯ / D♭', 'D', 'D♯ / E♭', 'E', 'F',
+      'F♯ / G♭', 'G', 'G♯ / A♭', 'A', 'A♯ / B', 'H'];
+    const format = new Intl.NumberFormat('sk', { maximumFractionDigits: 2 });
     const hertz = midi => 440 * 2 ** ((midi - 69) / 12);
 
     for (let midi = 21; midi <= 108; midi += 1) {
       const octave = Math.floor(midi / 12) - 1;
-      note.add(new Option(`${names[midi % 12]} · октава ${octave}`, midi));
+      note.add(new Option(`${names[midi % 12]} · oktáva ${octave}`, midi));
     }
     note.value = '69';
     function updateFrequency() {
-      frequency.textContent = `${format.format(hertz(Number(note.value)))} Гц`;
+      frequency.textContent = `${format.format(hertz(Number(note.value)))} Hz`;
     }
     note.addEventListener('change', updateFrequency);
     updateFrequency();
@@ -103,7 +103,7 @@
     let lastRing = -Infinity;
     async function unlockAudio() {
       const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio) throw new Error('В этом браузере нет поддержки Web Audio.');
+      if (!Audio) throw new Error('Tento prehliadač nepodporuje Web Audio.');
       audio ||= new Audio();
       if (audio.state !== 'running') await audio.resume();
     }
@@ -159,7 +159,7 @@
       if (!receivedSample) {
         receivedSample = true;
         clearTimeout(sensorTimeout);
-        status.textContent = 'Готово. Встряхни телефон, чтобы позвенеть.';
+        status.textContent = 'Hotovo. Zazvoň zatrasením telefónu.';
       }
 
       // When only gravity-inclusive readings exist, measure the change between samples.
@@ -177,20 +177,20 @@
     function setMotion(active) {
       enabled = active;
       motion.setAttribute('aria-pressed', String(active));
-      motion.textContent = active ? 'Выключить встряхивание' : 'Включить встряхивание';
+      motion.textContent = active ? 'Vypnúť zvonenie zatrasením' : 'Zapnúť zvonenie zatrasením';
       clearTimeout(sensorTimeout);
       previousGravity = null;
       aboveThreshold = false;
       receivedSample = false;
       if (!active) {
         window.removeEventListener('devicemotion', handleMotion);
-        status.textContent = 'Режим встряхивания выключен.';
+        status.textContent = 'Zvonenie zatrasením je vypnuté.';
         return;
       }
       window.addEventListener('devicemotion', handleMotion);
-      status.textContent = 'Встряхни телефон, чтобы проверить датчик.';
+      status.textContent = 'Zatras telefónom a over, či snímač funguje.';
       sensorTimeout = setTimeout(() => {
-        status.textContent = 'Нет сигнала от датчика. Открой сайт в браузере телефона.';
+        status.textContent = 'Snímač neposiela údaje. Otvor stránku v prehliadači telefónu.';
       }, 3500);
     }
 
@@ -200,7 +200,7 @@
         return;
       }
       if (!window.isSecureContext || !window.DeviceMotionEvent) {
-        status.textContent = 'Для встряхивания нужен браузер с датчиком движения и страница HTTPS.';
+        status.textContent = 'Na zvonenie zatrasením potrebuješ stránku cez HTTPS a prístup k snímaču pohybu.';
         return;
       }
       motion.disabled = true;
@@ -214,10 +214,10 @@
         if (permission === 'granted') {
           setMotion(true);
         } else {
-          status.textContent = 'Доступ к датчику отклонён. Можно проверить звук кнопкой.';
+          status.textContent = 'Prístup k snímaču je zamietnutý. Zvuk si môžeš vyskúšať tlačidlom.';
         }
       } catch {
-        status.textContent = 'Не удалось включить встряхивание. Проверь разрешения браузера или попробуй звук кнопкой.';
+        status.textContent = 'Zvonenie zatrasením sa nepodarilo zapnúť. Skontroluj povolenia prehliadača alebo vyskúšaj zvuk tlačidlom.';
       } finally {
         motion.disabled = false;
       }
@@ -228,7 +228,7 @@
         await unlockAudio();
         if (performance.now() - lastRing >= 120) ring();
       } catch {
-        status.textContent = 'Не удалось запустить звук. Попробуй открыть страницу в другом браузере.';
+        status.textContent = 'Zvuk sa nepodarilo prehrať. Skús otvoriť stránku v inom prehliadači.';
       }
     });
   </script>
