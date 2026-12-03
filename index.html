@@ -104,8 +104,17 @@
     async function unlockAudio() {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) throw new Error('Tento prehliadač nepodporuje Web Audio.');
+      // Use media playback routing on Safari, including when the ringer is muted.
+      if (navigator.audioSession) {
+        try {
+          navigator.audioSession.type = 'playback';
+        } catch {
+          // The browser can still play through its default audio session.
+        }
+      }
       audio ||= new Audio();
       if (audio.state !== 'running') await audio.resume();
+      if (audio.state !== 'running') throw new Error('Zvuk zostal pozastavený.');
     }
 
     function ring() {
@@ -207,9 +216,9 @@
       try {
         // Start both actions from the click, before awaiting either one.
         const Motion = window.DeviceMotionEvent;
-        const [permission] = await Promise.all([
-          typeof Motion.requestPermission === 'function' ? Motion.requestPermission() : 'granted',
-          unlockAudio()
+        const [, permission] = await Promise.all([
+          unlockAudio(),
+          typeof Motion.requestPermission === 'function' ? Motion.requestPermission() : 'granted'
         ]);
         if (permission === 'granted') {
           setMotion(true);
